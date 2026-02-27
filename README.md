@@ -110,6 +110,11 @@ cp .env.example .env # you should update secrets and passwords inside
 docker compose --profile cpu up
 ```
 
+### Custom GGUF models for Ollama
+
+If you want to load a specific GGUF from Hugging Face (for example, a model sized
+for a 12 GB NVIDIA GPU), follow the steps in `docs/ollama-gguf.md`.
+
 ## ⚡️ Quick start and usage
 
 The core of the Self-hosted AI Starter Kit is a Docker Compose file, pre-configured with network and storage settings, minimizing the need for additional installations.

@@ -33,6 +33,8 @@ x-ollama: &service-ollama
     - 11434:11434
   volumes:
     - ollama_storage:/root/.ollama
+    - ./shared:/data/shared
+    - ./ollama:/data/ollama
 
 x-init-ollama: &init-ollama
   image: ollama/ollama:latest
