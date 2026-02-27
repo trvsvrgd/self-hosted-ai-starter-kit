@@ -35,6 +35,13 @@ Engineering world, handles large amounts of data safely.
 
 ⭐️ **Private Financial Document Analysis** at minimal cost
 
+### Companion agent suite (separate repo)
+
+If you want a coordinated suite of local agents, use a **separate repo**
+that joins the same Docker network as this starter kit and calls n8n via
+webhooks. A ready-to-use template lives in `agent-suite/` in this workspace
+to bootstrap that repo.
+
 ## Installation
 
 ### Cloning the Repository

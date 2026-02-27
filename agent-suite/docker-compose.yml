@@ -1,0 +1,23 @@
+version: "3.9"
+
+networks:
+  demo:
+    external: true
+    name: demo
+
+services:
+  coordinator:
+    build:
+      context: ./services/coordinator
+    env_file:
+      - .env
+    environment:
+      - N8N_BASE_URL
+      - N8N_WEBHOOK_URL
+      - QDRANT_URL
+      - OLLAMA_HOST
+      - COORDINATOR_PORT=8000
+    ports:
+      - "8010:8000"
+    networks:
+      - demo

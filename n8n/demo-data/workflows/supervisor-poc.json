@@ -1,0 +1,177 @@
+{
+  "createdAt": "2026-02-27T12:00:00.000Z",
+  "updatedAt": "2026-02-27T12:00:00.000Z",
+  "id": "supervisor-poc",
+  "name": "Supervisor Agent POC",
+  "active": false,
+  "nodes": [
+    {
+      "parameters": {
+        "triggerTimes": [
+          {
+            "mode": "everyHour"
+          }
+        ]
+      },
+      "id": "f1a8210f-9cf2-4b09-a4a0-45a73d27dbb4",
+      "name": "Supervisor Cron",
+      "type": "n8n-nodes-base.cron",
+      "typeVersion": 1,
+      "position": [
+        200,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "url": "={{$env.SUPERVISOR_POC_URL}}/run-cycle",
+        "method": "POST",
+        "responseFormat": "json",
+        "jsonParameters": true,
+        "options": {},
+        "bodyParametersJson": "{\"goal\":\"Scheduled cycle\"}"
+      },
+      "id": "64d4f4a4-9a2b-4d2c-9c5c-c239bf8e9f2e",
+      "name": "Run Cycle",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4,
+      "position": [
+        420,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "url": "={{$env.SLACK_WEBHOOK_URL}}",
+        "method": "POST",
+        "responseFormat": "json",
+        "jsonParameters": true,
+        "options": {},
+        "bodyParametersJson": "={\"text\":\"Supervisor run {{$json.run_id}} status {{$json.status}} | QA: {{$json.evaluation.notes}}\"}"
+      },
+      "id": "c55bfc8f-4027-4a7c-95a7-2601a3931a8e",
+      "name": "Notify Slack",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4,
+      "position": [
+        640,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "supervisor-feedback",
+        "responseMode": "lastNode"
+      },
+      "id": "c5eabcb9-1f8e-4c62-9c30-34d0a0a52e88",
+      "name": "Slack Feedback",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        200,
+        620
+      ]
+    },
+    {
+      "parameters": {
+        "keepOnlySet": true,
+        "values": {
+          "string": [
+            {
+              "name": "message",
+              "value": "={{$json.body.text || $json.body.message || $json.body}}"
+            },
+            {
+              "name": "source",
+              "value": "slack"
+            }
+          ]
+        }
+      },
+      "id": "5ab8ea36-1b2b-482a-9e2a-7a6c8f1f8f48",
+      "name": "Format Feedback",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3,
+      "position": [
+        420,
+        620
+      ]
+    },
+    {
+      "parameters": {
+        "url": "={{$env.SUPERVISOR_POC_URL}}/feedback",
+        "method": "POST",
+        "responseFormat": "json",
+        "jsonParameters": true,
+        "options": {},
+        "bodyParametersJson": "={\"message\":\"{{$json.message}}\",\"source\":\"{{$json.source}}\"}"
+      },
+      "id": "31bc0ce6-330a-4d86-88c2-18b2a6c8f2cf",
+      "name": "Send Feedback",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4,
+      "position": [
+        640,
+        620
+      ]
+    }
+  ],
+  "connections": {
+    "Supervisor Cron": {
+      "main": [
+        [
+          {
+            "node": "Run Cycle",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run Cycle": {
+      "main": [
+        [
+          {
+            "node": "Notify Slack",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Slack Feedback": {
+      "main": [
+        [
+          {
+            "node": "Format Feedback",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format Feedback": {
+      "main": [
+        [
+          {
+            "node": "Send Feedback",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "staticData": null,
+  "meta": {
+    "templateCredsSetupCompleted": true
+  },
+  "pinData": {},
+  "versionId": "b8200791-1b82-4dd2-9f71-1d5a63b2d671",
+  "triggerCount": 0,
+  "tags": []
+}
